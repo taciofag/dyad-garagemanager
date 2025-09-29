@@ -25,7 +25,7 @@ api.interceptors.response.use(
       }
       console.error('API error', { status, data });
 
-      let message: string = status === 401 ? 'Sessão expirada. Faça login novamente.' : 'Erro inesperado na API.';
+      let message: string = status === 401 ? 'SessÃ£o expirada. FaÃ§a login novamente.' : 'Erro inesperado na API.';
       const detail = data?.detail;
 
       if (Array.isArray(detail)) {
