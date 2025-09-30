@@ -1,7 +1,9 @@
-﻿from __future__ import annotations
+from __future__ import annotations
 
+from pathlib import Path
 from fastapi import FastAPI
 from fastapi.responses import RedirectResponse
+from fastapi.staticfiles import StaticFiles
 
 from .config import settings
 from .db import AsyncSessionLocal, dispose_engine
@@ -31,6 +33,7 @@ app = FastAPI(
     ),
 )
 
+# API Routers
 app.include_router(auth.router)
 app.include_router(vehicles.router)
 app.include_router(drivers.router)
@@ -48,6 +51,9 @@ app.include_router(documents.router)
 
 @app.on_event("startup")
 async def ensure_admin_user() -> None:
+    # Create uploads directory if it doesn't exist
+    settings.uploads_dir.mkdir(parents=True, exist_ok=True)
+    
     async with AsyncSessionLocal() as session:
         repo = UserRepository(session)
         existing = await repo.get_by_email(settings.default_admin_email)
@@ -69,12 +75,19 @@ async def shutdown_event() -> None:
     await dispose_engine()
 
 
-@app.get("/", include_in_schema=False)
-async def root() -> RedirectResponse:
-    return RedirectResponse(url="/docs")
-
-
 @app.get("/health", tags=["misc"])
 async def healthcheck() -> dict[str, str]:
     return {"status": "ok"}
 
+# Serve Frontend - This must be mounted LAST
+static_files_path = Path(__file__).parent / "static"
+if static_files_path.exists():
+    app.mount(
+        "/",
+        StaticFiles(directory=static_files_path, html=True),
+        name="static",
+    )
+else:
+    @app.get("/", include_in_schema=False)
+    async def root() -> RedirectResponse:
+        return RedirectResponse(url="/docs")
