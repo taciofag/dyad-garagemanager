@@ -15,15 +15,15 @@ import { PageHeader } from '../components/PageHeader';
 
 interface VehicleForm {
   plate: string;
-  renavam: string;
-  vin: string;
-  manufacture_year: number;
-  model_year: number;
-  make: string;
-  model: string;
+  renavam?: string;
+  vin?: string;
+  manufacture_year?: number;
+  model_year?: number;
+  make?: string;
+  model?: string;
   color?: string;
-  acquisition_date: string;
-  acquisition_price: number;
+  acquisition_date?: string;
+  acquisition_price?: number;
   notes?: string;
 }
 
@@ -118,12 +118,12 @@ const Vehicles: React.FC = () => {
     const wasDocumentsOpen = documentsOpen;
     const payload: Partial<Vehicle> = {
       plate: sanitizePlate(data.plate),
-      renavam: sanitizeRenavam(data.renavam),
-      vin: sanitizeVin(data.vin),
+      renavam: data.renavam ? sanitizeRenavam(data.renavam) : undefined,
+      vin: data.vin ? sanitizeVin(data.vin) : undefined,
       manufacture_year: data.manufacture_year,
       model_year: data.model_year,
-      make: data.make.trim(),
-      model: data.model.trim(),
+      make: data.make?.trim() || undefined,
+      model: data.model?.trim() || undefined,
       color: data.color?.trim() || undefined,
       acquisition_date: data.acquisition_date,
       acquisition_price: Number(data.acquisition_price || 0).toFixed(2),
@@ -168,8 +168,8 @@ const Vehicles: React.FC = () => {
     setFormSuccess(null);
     resetForm({
       plate: formatPlateForMask(vehicle.plate),
-      renavam: vehicle.renavam,
-      vin: vehicle.vin,
+      renavam: vehicle.renavam ?? '',
+      vin: vehicle.vin ?? '',
       manufacture_year: vehicle.manufacture_year,
       model_year: vehicle.model_year,
       make: vehicle.make,
@@ -209,7 +209,7 @@ const Vehicles: React.FC = () => {
         </div>
         <form className="grid gap-4 md:grid-cols-3" onSubmit={handleSubmit(onSubmit)}>
           <div>
-            <label className="block text-xs font-semibold uppercase tracking-wide text-slate-500">Placa</label>
+            <label className="block text-xs font-semibold uppercase tracking-wide text-slate-500">Placa *</label>
             <Controller
               name="plate"
               control={control}
@@ -237,8 +237,7 @@ const Vehicles: React.FC = () => {
               name="renavam"
               control={control}
               rules={{
-                required: 'Informe o renavam',
-                validate: (value) => sanitizeRenavam(value || '').length === 11 || 'Renavam deve ter 11 dígitos',
+                validate: (value) => !value || sanitizeRenavam(value).length === 11 || 'Renavam deve ter 11 dígitos',
               }}
               render={({ field }) => (
                 <InputMask
@@ -259,9 +258,8 @@ const Vehicles: React.FC = () => {
               name="vin"
               control={control}
               rules={{
-                required: 'Informe o chassi',
                 validate: (value) =>
-                  /^[A-HJ-NPR-Z0-9]{17}$/.test(sanitizeVin(value || '')) || 'Chassi deve conter 17 caracteres (sem I, O, Q)',
+                  !value || /^[A-HJ-NPR-Z0-9]{17}$/.test(sanitizeVin(value)) || 'Chassi deve conter 17 caracteres (sem I, O, Q)',
               }}
               render={({ field }) => (
                 <input
@@ -282,7 +280,6 @@ const Vehicles: React.FC = () => {
               max={2100}
               className="mt-1 w-full rounded-md border border-slate-300 px-3 py-2 focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/30"
               {...register('manufacture_year', {
-                required: 'Informe o ano de fabricação',
                 valueAsNumber: true,
                 min: { value: 1900, message: 'Ano mínimo 1900' },
                 max: { value: 2100, message: 'Ano máximo 2100' },
@@ -300,7 +297,6 @@ const Vehicles: React.FC = () => {
               max={2100}
               className="mt-1 w-full rounded-md border border-slate-300 px-3 py-2 focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/30"
               {...register('model_year', {
-                required: 'Informe o ano do modelo',
                 valueAsNumber: true,
                 min: { value: 1900, message: 'Ano mínimo 1900' },
                 max: { value: 2100, message: 'Ano máximo 2100' },
@@ -312,7 +308,7 @@ const Vehicles: React.FC = () => {
             <label className="block text-xs font-semibold uppercase tracking-wide text-slate-500">Marca</label>
             <input
               className="mt-1 w-full rounded-md border border-slate-300 px-3 py-2 focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/30"
-              {...register('make', { required: 'Informe a marca', setValueAs: (value) => (value ? String(value).trim() : '') })}
+              {...register('make', { setValueAs: (value) => (value ? String(value).trim() : '') })}
             />
             {errors.make ? <p className="mt-1 text-xs text-red-600">{errors.make.message}</p> : null}
           </div>
@@ -320,7 +316,7 @@ const Vehicles: React.FC = () => {
             <label className="block text-xs font-semibold uppercase tracking-wide text-slate-500">Modelo</label>
             <input
               className="mt-1 w-full rounded-md border border-slate-300 px-3 py-2 focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/30"
-              {...register('model', { required: 'Informe o modelo', setValueAs: (value) => (value ? String(value).trim() : '') })}
+              {...register('model', { setValueAs: (value) => (value ? String(value).trim() : '') })}
             />
             {errors.model ? <p className="mt-1 text-xs text-red-600">{errors.model.message}</p> : null}
           </div>
@@ -336,7 +332,7 @@ const Vehicles: React.FC = () => {
             <input
               type="date"
               className="mt-1 w-full rounded-md border border-slate-300 px-3 py-2 focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/30"
-              {...register('acquisition_date', { required: 'Informe a data de aquisição' })}
+              {...register('acquisition_date')}
             />
             {errors.acquisition_date ? <p className="mt-1 text-xs text-red-600">{errors.acquisition_date.message}</p> : null}
           </div>
@@ -348,7 +344,6 @@ const Vehicles: React.FC = () => {
               min={0}
               className="mt-1 w-full rounded-md border border-slate-300 px-3 py-2 focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/30"
               {...register('acquisition_price', {
-                required: 'Informe o valor de aquisição',
                 valueAsNumber: true,
                 min: { value: 0, message: 'Valor deve ser positivo' },
               })}
