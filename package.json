@@ -3,7 +3,7 @@
   "private": true,
   "version": "0.1.0",
   "scripts": {
-    "dev": "concurrently \"uvicorn app.main:app --reload --port 8000\" \"cd frontend && npm run dev\"",
+    "dev": "concurrently \"python -m uvicorn app.main:app --reload --port 8000\" \"cd frontend && npm run dev\"",
     "build": "cd frontend && npm run build",
     "preview": "cd frontend && npm run preview"
   },
