@@ -1,6 +1,5 @@
 import { useEffect, useState } from 'react';
 import { Controller, useForm } from 'react-hook-form';
-import InputMask from 'react-input-mask';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { format } from 'date-fns';
 
@@ -47,11 +46,16 @@ const currency = (value: string | number) =>
 const sanitizePlate = (value: string) => value.replace(/[^A-Z0-9]/gi, '').toUpperCase();
 const sanitizeRenavam = (value: string) => value.replace(/\D/g, '');
 const sanitizeVin = (value: string) => value.replace(/[^A-Z0-9]/gi, '').toUpperCase();
-const formatPlateForMask = (value: string | undefined) => {
+
+const formatPlateForDisplay = (value: string | undefined): string => {
   if (!value) return '';
   const sanitized = sanitizePlate(value);
-  const match = sanitized.match(/^([A-Z]{3})([0-9])([A-Z0-9])([0-9]{2})$/);
-  return match ? `${match[1]}-${match[2]}${match[3]}${match[4]}` : value;
+  if (sanitized.length === 7) {
+    if (/^[A-Z]{3}[0-9]{4}$/.test(sanitized)) {
+      return `${sanitized.substring(0, 3)}-${sanitized.substring(3)}`;
+    }
+  }
+  return sanitized;
 };
 
 const Vehicles: React.FC = () => {
@@ -167,7 +171,7 @@ const Vehicles: React.FC = () => {
     setFormError(null);
     setFormSuccess(null);
     resetForm({
-      plate: formatPlateForMask(vehicle.plate),
+      plate: formatPlateForDisplay(vehicle.plate),
       renavam: vehicle.renavam ?? '',
       vin: vehicle.vin ?? '',
       manufacture_year: vehicle.manufacture_year,
@@ -215,17 +219,20 @@ const Vehicles: React.FC = () => {
               control={control}
               rules={{
                 required: 'Informe a placa',
-                validate: (value) =>
-                  /^[A-Z]{3}[0-9][A-Z0-9][0-9]{2}$/.test(sanitizePlate(value || '')) || 'Placa invlida (padro Mercosul)',
+                validate: (value) => {
+                  const sanitized = sanitizePlate(value || '');
+                  const oldFormat = /^[A-Z]{3}[0-9]{4}$/;
+                  const mercosulFormat = /^[A-Z]{3}[0-9][A-Z0-9][0-9]{2}$/;
+                  return oldFormat.test(sanitized) || mercosulFormat.test(sanitized) || 'Placa inválida (padrão antigo ou Mercosul)';
+                },
               }}
               render={({ field }) => (
-                <InputMask
+                <input
                   {...field}
                   value={field.value ?? ''}
-                  mask="aaa-9a99"
-                  maskChar=""
                   onChange={(event) => field.onChange(event.target.value.toUpperCase())}
                   className="mt-1 w-full rounded-md border border-slate-300 px-3 py-2 uppercase focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/30"
+                  placeholder="AAA-9999 ou AAA-9A99"
                 />
               )}
             />
@@ -240,13 +247,12 @@ const Vehicles: React.FC = () => {
                 validate: (value) => !value || sanitizeRenavam(value).length === 11 || 'Renavam deve ter 11 dígitos',
               }}
               render={({ field }) => (
-                <InputMask
+                <input
                   {...field}
                   value={field.value ?? ''}
-                  mask="99999999999"
-                  maskChar=""
                   onChange={(event) => field.onChange(event.target.value)}
                   className="mt-1 w-full rounded-md border border-slate-300 px-3 py-2 focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/30"
+                  maxLength={11}
                 />
               )}
             />
