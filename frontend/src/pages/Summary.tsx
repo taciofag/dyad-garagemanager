@@ -1,7 +1,8 @@
-﻿import { useQuery } from '@tanstack/react-query';
+import { useQuery } from '@tanstack/react-query';
 
 import { SummaryApi } from '../api/resources';
 import { Loading } from '../components/Loading';
+import { PageHeader } from '../components/PageHeader';
 import { StatCard } from '../components/StatCard';
 
 const currency = (value: string | number) =>
@@ -21,10 +22,10 @@ const Summary: React.FC = () => {
 
   return (
     <div className="space-y-6">
-      <header>
-        <h1 className="text-2xl font-semibold text-slate-800">Resumo financeiro</h1>
-        <p className="text-sm text-slate-500">Indicadores calculados em tempo real com base na base de dados.</p>
-      </header>
+      <PageHeader
+        title="Resumo financeiro"
+        subtitle="Indicadores calculados em tempo real com base na base de dados."
+      />
       <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
         <StatCard title="Veículos em estoque" value={summary.total_vehicles_stock} />
         <StatCard title="Veículos alugados" value={summary.vehicles_rented} tone="success" />

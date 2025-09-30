@@ -1,10 +1,11 @@
-﻿import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 
 import { ExpensesApi, VehiclesApi } from '../api/resources';
 import { DataTable } from '../components/DataTable';
 import { Loading } from '../components/Loading';
+import { PageHeader } from '../components/PageHeader';
 import type { Expense } from '../types';
 import { expenseCategoryLabel, expenseCategoryOptions } from '../utils/labels';
 
@@ -102,10 +103,7 @@ const Expenses: React.FC = () => {
 
   return (
     <div className="space-y-6">
-      <header>
-        <h1 className="text-2xl font-semibold text-slate-800">Despesas de veículos</h1>
-        <p className="text-sm text-slate-500">Registre gastos e acompanhe o custo total por veículo.</p>
-      </header>
+      <PageHeader title="Despesas de veículos" subtitle="Registre gastos e acompanhe o custo total por veículo." />
 
       <section className="rounded-lg border border-slate-200 bg-white p-6 shadow-sm">
         <h2 className="mb-4 text-lg font-semibold text-slate-700">{isEditing ? 'Editar despesa' : 'Nova despesa'}</h2>
